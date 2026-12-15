@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CPI 360 - Campus Problem Intelligence | Campusathon 2026</title>
-  <meta name="description" content="Autonomous campus problem clustering, multi-factor prioritization, department routing, and resolution tracking powered by AI semantic embeddings.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>">
+  <meta name="description" content="Campus problem clustering using TF-IDF keyword vectors with cosine-similarity merging, plus priority scoring, department routing, and resolution tracking.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -22,34 +22,34 @@
 
       <nav class="sidebar-nav">
         <a class="nav-link active" data-view="dashboard" onclick="App.navigateTo('dashboard')">
-          <span class="nav-icon">📊</span>
+          <span class="nav-icon" data-icon="chart"></span>
           <span>Executive Dashboard</span>
         </a>
 
         <a class="nav-link" data-view="submit" onclick="App.navigateTo('submit')">
-          <span class="nav-icon">📝</span>
+          <span class="nav-icon" data-icon="file"></span>
           <span>Report a Problem</span>
         </a>
 
         <a class="nav-link" data-view="reports" onclick="App.navigateTo('reports')">
-          <span class="nav-icon">📨</span>
+          <span class="nav-icon" data-icon="inbox"></span>
           <span>Latest Reports</span>
           <span class="nav-badge" id="sidebar-reports-badge">--</span>
         </a>
 
         <a class="nav-link" data-view="clusters" onclick="App.navigateTo('clusters')">
-          <span class="nav-icon">🔍</span>
+          <span class="nav-icon" data-icon="search"></span>
           <span>Recurring Issues</span>
           <span class="nav-badge" id="sidebar-clusters-badge">--</span>
         </a>
 
         <a class="nav-link" data-view="department" onclick="App.navigateTo('department')">
-          <span class="nav-icon">🏢</span>
+          <span class="nav-icon" data-icon="building"></span>
           <span>Department SLA</span>
         </a>
 
         <a id="nav-benchmark" class="nav-link" data-view="benchmark" onclick="App.navigateTo('benchmark')">
-          <span class="nav-icon">📈</span>
+          <span class="nav-icon" data-icon="trend"></span>
           <span>Accuracy Benchmark</span>
         </a>
       </nav>
@@ -76,7 +76,7 @@
         <div class="topbar-right">
           <!-- Theme Toggle -->
           <button class="theme-toggle-btn" id="topbar-theme-toggle" onclick="App.toggleTheme()" title="Switch between Light and Dark mode">
-            <span class="theme-toggle-icon" id="theme-toggle-icon">🌙</span>
+            <span class="theme-toggle-icon" id="theme-toggle-icon" data-icon="moon"></span>
             <span id="theme-toggle-label">Light Mode</span>
           </button>
 
@@ -87,13 +87,13 @@
           </div>
 
           <!-- Reset Seed DB Button -->
-          <button class="btn btn-reset" onclick="App.handleResetDatabase()" title="Reset back to virgin 56 complaints seed state">
-            <span>🔄</span> Reset Seed DB
+          <button class="btn btn-reset" id="topbar-reset-database" onclick="App.handleResetDatabase()" title="Reset back to virgin 56 complaints seed state">
+            <span data-icon="reset"></span> Reset Seed DB
           </button>
 
           <!-- Export CSV -->
           <a class="btn btn-secondary" href="/api/export" target="_blank" title="Export current clustered complaints as CSV">
-            <span>📥</span> Export CSV
+            <span data-icon="download"></span> Export CSV
           </a>
         </div>
       </header>
@@ -106,12 +106,13 @@
   </div>
 
   <!-- Floating Keyboard Shortcut Button -->
-  <button class="shortcut-fab" onclick="App.toggleShortcutHelp()" title="Keyboard shortcuts (press ?)">?</button>
+  <button class="shortcut-fab" onclick="App.toggleShortcutHelp()" title="Keyboard shortcuts (press ?)" aria-label="Show keyboard shortcuts">Keyboard shortcuts</button>
 
   <!-- Real-Time Toast Notifications -->
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Frontend Scripts -->
+  <script src="/js/icons.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/charts.js"></script>
   <script src="/js/views/dashboard.js"></script>

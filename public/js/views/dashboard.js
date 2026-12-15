@@ -24,7 +24,7 @@ const DashboardView = {
         <div class="kpi-card">
           <div class="kpi-header">
             <span class="kpi-title">Total Reports Ingested</span>
-            <div class="kpi-icon blue">📋</div>
+            <div class="kpi-icon blue">${Icons.svg('clipboard')}</div>
           </div>
           <div class="kpi-value" id="kpi-total-reports">--</div>
           <div class="kpi-subtitle">
@@ -35,7 +35,7 @@ const DashboardView = {
         <div class="kpi-card">
           <div class="kpi-header">
             <span class="kpi-title">Deduplication Rate</span>
-            <div class="kpi-icon purple">🧠</div>
+            <div class="kpi-icon purple">${Icons.svg('brain')}</div>
           </div>
           <div class="kpi-value" id="kpi-dedup-rate">--%</div>
           <div class="kpi-subtitle">
@@ -46,7 +46,7 @@ const DashboardView = {
         <div class="kpi-card">
           <div class="kpi-header">
             <span class="kpi-title">Active Problem Clusters</span>
-            <div class="kpi-icon amber">🎯</div>
+            <div class="kpi-icon amber">${Icons.svg('target')}</div>
           </div>
           <div class="kpi-value" id="kpi-total-clusters">--</div>
           <div class="kpi-subtitle">
@@ -56,12 +56,12 @@ const DashboardView = {
 
         <div class="kpi-card">
           <div class="kpi-header">
-            <span class="kpi-title">Resolution Rate</span>
-            <div class="kpi-icon emerald">✅</div>
+            <span class="kpi-title">Issue Resolution Progress</span>
+            <div class="kpi-icon emerald">${Icons.svg('check')}</div>
           </div>
           <div class="kpi-value" id="kpi-resolution-rate">--%</div>
           <div class="kpi-subtitle">
-            <span id="kpi-resolved-stats">-- resolved</span>
+            <span id="kpi-resolved-stats">-- of -- clusters resolved</span>
           </div>
         </div>
       </div>
@@ -145,7 +145,11 @@ const DashboardView = {
       document.getElementById('kpi-recurring-count').textContent = `${analytics.recurring_clusters} recurring`;
       document.getElementById('kpi-oneoff-count').textContent = `${analytics.isolated_reports} isolated`;
       document.getElementById('kpi-resolution-rate').textContent = `${analytics.resolution_rate_percent}%`;
-      document.getElementById('kpi-resolved-stats').textContent = `${analytics.status_breakdown.Resolved || 0} clusters closed`;
+      const resolvedClusters = analytics.status_breakdown.Resolved || 0;
+      const inProgressClusters = analytics.status_breakdown['In Progress'] || 0;
+      const openClusters = analytics.status_breakdown.Open || 0;
+      document.getElementById('kpi-resolved-stats').textContent =
+        `${resolvedClusters} of ${analytics.total_clusters} clusters resolved | ${inProgressClusters} in progress | ${openClusters} open`;
 
       // Render Charts
       Charts.renderTimelineChart('timeline-chart-container', analytics.timeline_trend);

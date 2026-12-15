@@ -41,7 +41,7 @@ def health_check():
     return {
         "status": "healthy",
         "service": "Campus Problem Intelligence",
-        "ai_model": "all-MiniLM-L6-v2" if db_manager.ai_engine.is_transformer else "TF-IDF (Lightweight Embeddings)",
+        "ai_model": "all-MiniLM-L6-v2" if db_manager.ai_engine.is_transformer else "TF-IDF (Keyword Vectors)",
         "lightweight_mode": not db_manager.ai_engine.is_transformer,
         "total_reports": len(db_manager.reports),
         "total_clusters": len(db_manager.clusters)
@@ -71,7 +71,7 @@ def get_reports(
 def submit_report(payload: ComplaintCreateRequest):
     """
     Submit a new student complaint:
-    - Generates semantic embeddings
+    - Vectorizes text with the configured TF-IDF or sentence-transformer model
     - Identifies near-duplicate issues / cluster matching
     - Auto-infers category & department
     - Dynamically escalates priority based on frequency

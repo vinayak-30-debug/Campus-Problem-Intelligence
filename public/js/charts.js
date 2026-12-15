@@ -15,31 +15,35 @@ const Charts = {
     const chartH = height - padding.top - padding.bottom;
 
     const maxCount = Math.max(...timelineData.map(d => d.count), 5);
-    const n = timelineData.length;
+    const dates = timelineData.map(d => new Date(`${d.date}T00:00:00Z`).getTime());
+    const firstDate = dates[0];
+    const lastDate = dates[dates.length - 1];
+    const dateSpan = Math.max(lastDate - firstDate, 1);
 
     // Generate points
     const points = timelineData.map((d, i) => {
-      const x = padding.left + (i / (n - 1)) * chartW;
+      const x = padding.left + ((dates[i] - firstDate) / dateSpan) * chartW;
       const y = padding.top + chartH - (d.count / maxCount) * chartH;
       return { x, y, date: d.date, count: d.count };
     });
 
     const pathD = points.reduce((acc, p, i) => {
       if (i === 0) return `M ${p.x},${p.y}`;
-      // Smooth curve
-      const prev = points[i - 1];
-      const cx = (prev.x + p.x) / 2;
-      return `${acc} C ${cx},${prev.y} ${cx},${p.y} ${p.x},${p.y}`;
+      return `${acc} L ${p.x},${p.y}`;
     }, "");
 
     const areaD = `${pathD} L ${points[points.length - 1].x},${padding.top + chartH} L ${points[0].x},${padding.top + chartH} Z`;
 
-    // Format dates for X-axis (every 3rd or 4th label)
-    const xLabels = points.filter((_, idx) => idx % Math.ceil(n / 6) === 0 || idx === n - 1).map(p => {
-      const parts = p.date.split('-');
-      const shortDate = parts.length >= 3 ? `${parts[1]}/${parts[2]}` : p.date;
-      return `<text x="${p.x}" y="${height - 10}" fill="#64748b" font-size="11" text-anchor="middle" font-family="JetBrains Mono">${shortDate}</text>`;
-    }).join('');
+    // Add one x-axis tick per week, anchored to the first date in the series.
+    const weekMs = 7 * 24 * 60 * 60 * 1000;
+    const weeklyLabels = [];
+    for (let tickDate = firstDate; tickDate <= lastDate; tickDate += weekMs) {
+      const x = padding.left + ((tickDate - firstDate) / dateSpan) * chartW;
+      const date = new Date(tickDate);
+      const shortDate = `${String(date.getUTCMonth() + 1).padStart(2, '0')}/${String(date.getUTCDate()).padStart(2, '0')}`;
+      weeklyLabels.push(`<text x="${x}" y="${height - 10}" fill="#64748b" font-size="11" text-anchor="middle" font-family="JetBrains Mono">${shortDate}</text>`);
+    }
+    const xLabels = weeklyLabels.join('');
 
     // Grid lines for Y-axis
     const yGrid = [0, Math.round(maxCount / 2), maxCount].map(val => {

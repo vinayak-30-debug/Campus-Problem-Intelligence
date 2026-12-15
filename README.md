@@ -1,7 +1,7 @@
 # 🧠 Campus Problem Intelligence (CPI 360)
 
 > **Campusathon 2026 — Problem Statement 5: Campus Problem Intelligence Platform**  
-> *Autonomous Near-Duplicate Detection, Multi-Factor Prioritization, Department Routing, and Resolution Tracking powered by AI Semantic Embeddings.*
+> *Campus complaint clustering with TF-IDF keyword vectors and cosine-similarity merging, plus multi-factor prioritization, department routing, and resolution tracking.*
 
 ---
 
@@ -14,13 +14,13 @@ On modern university campuses, hundreds of students report similar or identical 
 3. **Misrouted Complaints:** Students often select incorrect departments or categories, causing administrative delays.
 4. **No Unified Resolution:** Closing one ticket leaves 20 other duplicate tickets open, frustrating students and obscuring real resolution rates.
 
-**CPI 360** transforms unstructured student complaints into an actionable, deduplicated intelligence pipeline using dense vector semantic embeddings and automated priority escalation.
+**CPI 360** transforms unstructured student complaints into actionable issue clusters. Its default configuration uses TF-IDF keyword vectors and cosine similarity for clustering and near-duplicate matching; an optional SentenceTransformer model can provide dense semantic vectors when installed.
 
 ---
 
 ## ✨ Key Features
 
-- **🔍 Autonomous Near-Duplicate Detection:** Converts student complaints into 384-dimensional dense semantic vectors using `all-MiniLM-L6-v2`, matching paraphrased reports via cosine similarity with category-aware boosting.
+- **🔍 Near-Duplicate Detection:** Uses TF-IDF keyword vectors and category-adjusted cosine similarity by default. Optionally, `all-MiniLM-L6-v2` can be used for dense semantic vectors when Sentence-Transformers is installed.
 - **🎯 Dynamic Problem Clustering:** Uses hierarchical agglomerative clustering to group related issues into unified, manageable problem clusters with auto-generated titles.
 - **⚡ Multi-Factor Priority Escalation:** Dynamic priority scoring (0–100) combining base severity, logarithmic frequency surge ($15 \times \log_2(\text{count})$), and safety hazard keyword scanning.
 - **🏢 Intelligent Department Routing:** Automated categorization across 8 campus domains (*Wi-Fi/Network*, *Infrastructure*, *Hygiene*, *Academics*, *Sports*, *Transport*, *Safety*, *Accessibility*) and routing to the responsible campus department or administrative cell.
@@ -44,8 +44,8 @@ For an in-depth technical architecture breakdown, see [architecture.md](file:///
                      [ Category & Department Router ]
                                     │
                                     ▼
-                     [ AI Semantic Embedding Engine ]
-                        (all-MiniLM-L6-v2 • 384d)
+                     [ TF-IDF Keyword Vector Engine ]
+                        (cosine similarity • category-aware)
                                     │
                                     ▼
                      [ Real-Time Cosine Deduplication ]
@@ -76,7 +76,7 @@ For an in-depth technical architecture breakdown, see [architecture.md](file:///
 Campus Hack/
 ├── app/                                 # Backend Application (FastAPI)
 │   ├── __init__.py
-│   ├── ai_engine.py                     # Semantic embeddings, clustering & deduplication
+│   ├── ai_engine.py                     # Text vectorization, clustering & deduplication
 │   ├── benchmark.py                     # ARI, NMI, and Pairwise F1 benchmark evaluation
 │   ├── db.py                            # In-memory database manager & analytics engine
 │   ├── main.py                          # FastAPI application & REST endpoints
@@ -130,7 +130,7 @@ Campus Hack/
 pip install -r requirements.txt
 ```
 
-> **Cloud & Memory Optimization:** By default, `requirements.txt` installs lightweight dependencies (<80MB RAM footprint). On environments with memory limits (e.g., Render free tier 512MB), set `USE_LIGHTWEIGHT_EMBEDDINGS=true` to use optimized TF-IDF vectorization without downloading heavy PyTorch models.
+> **Cloud & Memory Optimization:** The default installation uses lightweight TF-IDF vectorization. Set `USE_LIGHTWEIGHT_EMBEDDINGS=true` to force this mode when Sentence-Transformers is also installed; the hosted Render configuration already enables it.
 
 ### 3. Launch the Application
 ```bash
@@ -160,7 +160,7 @@ python -m unittest discover -s tests -v
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/health` | Service health status, embedding model info, and item counts |
+| `GET` | `/api/health` | Service health status, text-vectorization model info, and item counts |
 | `GET` | `/api/reports` | Retrieve reports with optional filters (`category`, `department`, `status`, `severity`, `cluster_id`, `search`) |
 | `POST` | `/api/reports` | Submit a new complaint; triggers real-time deduplication, priority recalculation, and clustering |
 | `GET` | `/api/clusters` | List all problem clusters with filters (`department`, `status`, `priority`, `recurring_only`) |
@@ -212,7 +212,7 @@ Under the **Accuracy Benchmark** tab (`#benchmark`), CPI 360 provides transparen
 ## 🛠️ Technology Stack
 
 - **Backend:** Python 3.10+, FastAPI, Uvicorn
-- **AI / Machine Learning:** Sentence-Transformers (`all-MiniLM-L6-v2`), Scikit-Learn (`AgglomerativeClustering`), NumPy
+- **AI / Machine Learning:** Scikit-Learn TF-IDF and `AgglomerativeClustering` (default); optional Sentence-Transformers (`all-MiniLM-L6-v2`), NumPy
 - **Data Validation:** Pydantic v2
 - **Frontend:** Vanilla HTML5, Vanilla CSS3 (Glassmorphic Design), Vanilla ES6+ JavaScript
 - **Data Visualization:** Native SVG Charting (Zero third-party library overhead)

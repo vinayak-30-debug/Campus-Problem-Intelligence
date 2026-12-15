@@ -12,7 +12,7 @@ const BenchmarkView = {
         <div>
           <h2 style="font-size: 1.5rem; font-weight: 800; color: #fff; letter-spacing: -0.02em;">Clustering Accuracy & Ground Truth Benchmark</h2>
           <p style="color: var(--text-secondary); font-size: 0.88rem; margin-top: 4px;">
-            Scientific validation comparing AI semantic cluster predictions with ground-truth labels (<code class="mono" style="color: var(--accent-cyan);">true_cluster_id</code>).
+            Validation comparing TF-IDF cosine-similarity cluster predictions with ground-truth labels (<code class="mono" style="color: var(--accent-cyan);">true_cluster_id</code>).
           </p>
         </div>
         <div style="display: flex; gap: 12px; align-items: center;">

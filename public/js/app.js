@@ -271,7 +271,7 @@ const App = {
     }
     const icon  = document.getElementById('theme-toggle-icon');
     const label = document.getElementById('theme-toggle-label');
-    if (icon)  icon.textContent  = this.isLightMode ? '☀️' : '🌙';
+    if (icon)  icon.innerHTML = Icons.svg(this.isLightMode ? 'sun' : 'moon');
     if (label) label.textContent = this.isLightMode ? 'Dark Mode' : 'Light Mode';
   },
 
@@ -305,6 +305,12 @@ const App = {
         const label = toggleBtn.querySelector('.judge-mode-label');
         if (label) label.textContent = 'Dev Mode: OFF';
       }
+    }
+
+    // Keep the destructive database reset available only during development.
+    const resetButton = document.getElementById('topbar-reset-database');
+    if (resetButton) {
+      resetButton.style.display = this.isDevMode ? '' : 'none';
     }
 
     // Show/hide the Accuracy Benchmark nav tab based on Dev Mode
@@ -357,7 +363,7 @@ const App = {
       const modelTag = document.getElementById('sidebar-ai-model');
       if (modelTag && this.healthData) {
         if (this.healthData.lightweight_mode) {
-          modelTag.innerHTML = `TF-IDF &bull; Lightweight`;
+          modelTag.innerHTML = `TF-IDF &bull; Keyword Matching`;
         } else {
           const modelName = this.healthData.ai_model || 'all-MiniLM-L6-v2';
           modelTag.innerHTML = `${modelName} &bull; 384d`;
@@ -378,8 +384,8 @@ const App = {
 
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
-    const icon = type === 'success' ? '✅' : (type === 'danger' ? '⚠️' : 'ℹ️');
-    toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+    const iconName = type === 'success' ? 'check' : (type === 'danger' ? 'alert' : 'info');
+    toast.innerHTML = `${Icons.svg(iconName)}<span>${message}</span>`;
 
     container.appendChild(toast);
 

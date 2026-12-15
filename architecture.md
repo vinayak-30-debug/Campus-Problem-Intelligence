@@ -10,7 +10,7 @@ Modern university campuses suffer from "complaint fragmentation"—hundreds of s
 - Lack of holistic visibility into problem clusters and resolution SLAs
 
 CPI 360 solves this by implementing an AI-driven pipeline that:
-1. **Converts complaints into 384-dimensional dense semantic vector embeddings**
+1. **Converts complaint text into TF-IDF keyword vectors by default** (optional SentenceTransformer vectors when installed)
 2. **Performs real-time near-duplicate detection and hierarchical problem clustering**
 3. **Applies a multi-factor priority engine** (combining base severity, logarithmic frequency surge, and safety hazard keyword detection)
 4. **Auto-routes issues to responsible departments** using keyword taxonomy
@@ -66,7 +66,7 @@ flowchart TB
 
     subgraph IntelligenceEngines["Core Intelligence & Analytics Engines"]
         direction TB
-        AIEngine["AI Semantic Engine (app/ai_engine.py)\n• SentenceTransformer ('all-MiniLM-L6-v2')\n• Agglomerative Clustering\n• Real-Time Cosine Deduplication\n• Canonical & Extractive Titling"]
+        AIEngine["Text Vectorization & Clustering (app/ai_engine.py)\n• TF-IDF keyword vectors by default\n• Optional SentenceTransformer ('all-MiniLM-L6-v2')\n• Agglomerative Clustering\n• Real-Time Cosine-Similarity Merging"]
         PriorityEngine["Multi-Factor Priority Engine (app/priority_engine.py)\n• Base Severity (12-40 pts)\n• Frequency Surge: 15 * log2(count)\n• Hazard Keyword Detection (up to 15 pts)"]
         RouterEngine["Department Routing Engine (app/router_engine.py)\n• Multi-class Keyword Taxonomy\n• Department & Sub-office Mapping"]
         BenchmarkEngine["Ground-Truth Benchmark Suite (app/benchmark.py)\n• ARI & NMI Evaluation\n• Pairwise Precision, Recall & F1\n• Noise Reduction Analysis"]
@@ -94,7 +94,7 @@ flowchart TB
 
 #### [`app/main.py`](file:///d:/Campus%20Hack/app/main.py) — Application Controller & Endpoints
 The entry point initializes FastAPI with permissive CORS middleware, mounts static frontend assets (`/css`, `/js`), and exposes the core REST endpoints:
-- `GET /api/health`: Health status, report count, cluster count, and active embedding model.
+- `GET /api/health`: Health status, report count, cluster count, and active text-vectorization model.
 - `GET /api/reports`: Filterable query interface for raw reports (filters: `category`, `department`, `status`, `severity`, `cluster_id`, `search`).
 - `POST /api/reports`: Ingestion pipeline for incoming student complaints. Returns an `IntelligenceResponse` detailing duplicate matching, similarity %, priority shifts, and actions taken.
 - `GET /api/clusters`: Aggregated view of recurring and isolated problem clusters with sorting by priority score.
@@ -105,12 +105,12 @@ The entry point initializes FastAPI with permissive CORS middleware, mounts stat
 - `POST /api/reset`: Restores the in-memory database to the pristine 56 seed reports for live judging demonstrations.
 - `GET /api/export`: Generates and downloads a CSV export of all reports with assigned cluster metadata.
 
-#### [`app/ai_engine.py`](file:///d:/Campus%20Hack/app/ai_engine.py) — Semantic Embedding & Clustering Engine
-- **Vector Embeddings**: Loads the pre-trained `all-MiniLM-L6-v2` model from `sentence-transformers`, generating 384-dimensional dense semantic vectors. Includes a Scikit-Learn TF-IDF fallback if the neural model cannot be initialized.
-- **Batch Hierarchical Clustering**: Computes a pairwise cosine distance matrix and applies `AgglomerativeClustering` (average linkage) with a category divergence penalty (+0.15 distance penalty for cross-category pairs) to ensure semantic coherence.
+#### [`app/ai_engine.py`](file:///d:/Campus%20Hack/app/ai_engine.py) — Text Vectorization & Clustering Engine
+- **Text Vectorization**: Uses Scikit-Learn TF-IDF keyword vectors by default. If Sentence-Transformers is installed and lightweight mode is not enabled, it can instead use `all-MiniLM-L6-v2` to generate 384-dimensional dense semantic vectors.
+- **Batch Hierarchical Clustering**: Computes a pairwise cosine distance matrix and applies `AgglomerativeClustering` (average linkage) with a category divergence penalty (+0.15 distance penalty for cross-category pairs).
 - **Online Near-Duplicate Ingestion**:
   $$\text{adjusted\_similarity} = \text{cosine\_similarity}(v_{\text{query}}, v_{\text{candidate}}) \pm \text{category\_bias}$$
-  Threshold logic matches incoming queries when $\text{effective\_similarity} \ge 0.58$ or $\text{raw\_similarity} \ge 0.62$.
+  TF-IDF mode uses thresholds of 0.18 (effective) and 0.20 (raw); transformer mode uses 0.58 and 0.62, respectively.
 - **Automated Titling**: Generates concise, executive-level cluster titles using a combination of canonical cluster titles and heuristic extractive summarization.
 
 #### [`app/priority_engine.py`](file:///d:/Campus%20Hack/app/priority_engine.py) — Multi-Factor Dynamic Priority Engine
@@ -238,8 +238,8 @@ sequenceDiagram
 | :--- | :--- | :--- |
 | **Backend Framework** | FastAPI (Python 3.10+) | High-performance asynchronous REST API framework |
 | **ASGI Server** | Uvicorn | ASGI web server implementation |
-| **NLP & Embeddings** | `sentence-transformers` (`all-MiniLM-L6-v2`) | 384-dimensional dense semantic vector representations |
-| **ML & Clustering** | Scikit-Learn (`AgglomerativeClustering`) | Unsupervised hierarchical clustering and metric computation |
+| **Text Vectorization** | Scikit-Learn (`TfidfVectorizer`); optional `sentence-transformers` (`all-MiniLM-L6-v2`) | Default keyword vectors; optional 384-dimensional dense semantic vectors |
+| **ML & Clustering** | Scikit-Learn (`AgglomerativeClustering`, cosine similarity) | Unsupervised hierarchical clustering and near-duplicate matching |
 | **Data & Numerics** | NumPy | Vector arithmetic, cosine distance matrices |
 | **Data Validation** | Pydantic v2 | Strict schema typing and request/response validation |
 | **Frontend UI** | HTML5, Vanilla CSS3 | Modern dark-mode glassmorphic interface |
@@ -251,9 +251,9 @@ sequenceDiagram
 
 ## 6. Design Decisions & Trade-Offs
 
-1. **Sentence Transformers vs. Large Language Models (LLMs)**:
-   - *Decision*: Used a local, distilled SentenceTransformer (`all-MiniLM-L6-v2`) instead of external generative LLM APIs.
-   - *Rationale*: Guarantees sub-100ms inference times, zero API token costs, full offline capability, and deterministic reproducible embeddings.
+1. **Local Text Vectorization**:
+   - *Decision*: Uses TF-IDF keyword vectors by default; SentenceTransformer (`all-MiniLM-L6-v2`) is an optional alternative instead of external generative LLM APIs.
+   - *Rationale*: Keeps the default deployment lightweight and offline, with cosine-based comparisons and no external API calls.
 2. **Hierarchical Agglomerative Clustering vs. K-Means / DBSCAN**:
    - *Decision*: Selected Agglomerative Clustering with a precomputed cosine distance threshold.
    - *Rationale*: Does not require predefining the number of clusters $k$ (unrealistic in complaint ticketing) and handles varying cluster densities better than standard DBSCAN.

@@ -20,7 +20,7 @@ const SubmitView = {
           <!-- 1-Click Live Demo Presets Box (Visible only when Dev Mode is ON) -->
           <div class="demo-presets-box">
             <div class="presets-header">
-              <span>🎯</span>
+              <span>${Icons.svg('target')}</span>
               <span>Live Hackathon Demo Presets (1-Click Paraphrase Tests)</span>
             </div>
             <div class="preset-chips-row">
@@ -126,10 +126,10 @@ const SubmitView = {
         <div class="modal-dialog">
           <div class="modal-header">
             <div class="modal-title-box">
-              <span class="ai-pulse-icon" id="modal-title-icon">🧠</span>
+              <span class="ai-pulse-icon" id="modal-title-icon">${Icons.svg('brain')}</span>
               <div>
                 <h3 id="modal-title-text">AI Problem Intelligence Diagnostics</h3>
-                <p id="modal-title-sub" style="font-size: 0.78rem; color: var(--text-secondary);">Real-Time Semantic Deduplication & Triage</p>
+                <p id="modal-title-sub" style="font-size: 0.78rem; color: var(--text-secondary);">Real-Time Similarity Matching & Triage</p>
               </div>
             </div>
             <button class="btn-close" onclick="SubmitView.closeModal()">&times;</button>
@@ -302,9 +302,9 @@ const SubmitView = {
       `;
     } else {
       // Developer / Judge Mode: Preserve Technical AI Diagnostics Experience
-      if (titleIcon) titleIcon.textContent = '🧠';
+      if (titleIcon) titleIcon.innerHTML = Icons.svg('brain');
       if (titleText) titleText.textContent = 'AI Problem Intelligence Diagnostics';
-      if (titleSub) titleSub.textContent = 'Real-Time Semantic Deduplication & Triage';
+      if (titleSub) titleSub.textContent = 'Real-Time Similarity Matching & Triage';
 
       const simPct = Math.round((intel.similarity_score || 0) * 100);
       const isMatch = intel.action_taken === 'MERGED_EXISTING_CLUSTER';
@@ -312,10 +312,10 @@ const SubmitView = {
       const health = window.App?.healthData;
       const isLightweight = health?.lightweight_mode ?? false;
       const modelDisplayName = isLightweight 
-        ? (health?.ai_model || 'TF-IDF (Lightweight Embeddings)') 
+        ? (health?.ai_model || 'TF-IDF (Keyword Vectors)') 
         : (health?.ai_model ? `sentence-transformers/${health.ai_model}` : 'sentence-transformers/all-MiniLM-L6-v2');
       const stepTitle = isLightweight
-        ? 'Sparse TF-IDF Feature Vector Generated'
+        ? 'TF-IDF Keyword Vector Generated'
         : '384-Dimensional Semantic Embedding Generated';
       const sampleVector = isLightweight
         ? '{"library": 0.482, "wifi": 0.519, "disconnect": 0.384, ...}'
@@ -335,11 +335,11 @@ const SubmitView = {
             </div>
           </div>
 
-          <!-- Step 2: Semantic Similarity & Deduplication Matching -->
+          <!-- Step 2: Similarity & Deduplication Matching -->
           <div class="ai-step-card ${isMatch ? 'matched' : ''}">
-            <div class="step-label">Step 2: Semantic Similarity Matching</div>
+            <div class="step-label">Step 2: Cosine Similarity Matching</div>
             <div class="step-title" style="color: ${isMatch ? '#34d399' : '#38bdf8'};">
-              ${isMatch ? `🎯 Near-Duplicate Match Detected (${simPct}% Similarity)` : `✨ No Near-Duplicate Found (${simPct}% Highest Sim)`}
+              ${isMatch ? `${Icons.svg('target')} Near-Duplicate Match Detected (${simPct}% Similarity)` : `${Icons.svg('sparkles')} No Near-Duplicate Found (${simPct}% Highest Sim)`}
             </div>
             <p style="font-size: 0.86rem; color: #f1f5f9; margin-bottom: 6px;">
               ${intel.message}
